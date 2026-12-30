@@ -1,0 +1,9 @@
+{
+  "base_url":"https://pve.example.invalid:8006",
+  "nodes":["node-a","node-b"],
+  "storages":[{"node":"node-a","storage":"vault","shared":true},{"node":"node-b","storage":"vault","shared":true}],
+  "guests":[{"vmid":501,"type":"qemu"},{"vmid":502,"type":"lxc","max_age_hours":12},{"vmid":503,"type":"qemu","excluded_reason":"Disposable demonstration guest"}],
+  "max_age_hours":24,"visibility_confirmed":true,
+  "timeout_seconds":10
+}
+

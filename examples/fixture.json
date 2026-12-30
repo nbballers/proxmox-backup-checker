@@ -1,0 +1,11 @@
+{
+  "observation_epoch":1800000000,
+  "snapshot":{
+    "inventory":[{"vmid":501,"type":"qemu","node":"node-a"},{"vmid":502,"type":"lxc","node":"node-b"},{"vmid":503,"type":"qemu","node":"node-a"}],
+    "storage":{
+      "node-a/vault":[{"vmid":501,"volid":"vault:backup/vzdump-qemu-501-example.vma.zst","ctime":1799996400,"size":10000,"content":"backup"},{"vmid":502,"volid":"vault:backup/vzdump-lxc-502-example.tar.zst","ctime":1799996400,"size":20000,"content":"backup"}],
+      "node-b/vault":[{"vmid":501,"volid":"vault:backup/vzdump-qemu-501-example.vma.zst","ctime":1799996400,"size":10000,"content":"backup"},{"vmid":502,"volid":"vault:backup/vzdump-lxc-502-example.tar.zst","ctime":1799996400,"size":20000,"content":"backup"}]
+    },
+    "tasks":{"node-a":[{"upid":"invented-task-a","id":"501","type":"vzdump","starttime":1799996300,"endtime":1799996410,"status":"OK"}],"node-b":[]}
+  }
+}
