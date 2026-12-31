@@ -84,6 +84,13 @@ def evaluate(c, snapshot, now):
                     item=(tid,start,end,raw)
                     if upid in task_ids and task_ids[upid]!=item:evidence_ok=False
                     task_ids[upid]=item
+                    # A VMID can identify a different guest before its restoration epoch.
+                    # Keep source validation above this filter; only valid old tasks are ignored.
+                    if end<rtime:continue
+                    if start<rtime:
+                        # A task spanning the identity boundary cannot be attributed safely.
+                        if (tid==str(vmid) or raw!='OK') and (latest is None or end>=latest):evidence_ok=False
+                        continue
                     if tid=='' and raw!='OK' and (latest is None or end>=latest):evidence_ok=False
                     if tid==str(vmid):recent.append((end,raw))
             if evidence_ok:

@@ -10,7 +10,7 @@ A successful backup job alone is not evidence that an expected archive is availa
 
 - Explicit expected VM/LXC inventory and per-guest age threshold.
 - Backup storage metadata with nonzero exact size and plausible timestamps; shared storage observations deduplicated and checked for conflicts.
-- Recent exact-guest finished vzdump task status from configured nodes. Newer failed tasks override a healthy receipt. A failed bulk task without a guest identity is ambiguous, not attributed to every guest.
+- Recent exact-guest finished vzdump task status from configured nodes. Newer failed tasks override a healthy receipt. A failed bulk task without a guest identity is ambiguous, not attributed to every guest. When the inventory supplies a restoration epoch, older completed tasks are excluded for that guest; relevant tasks spanning the epoch are UNKNOWN.
 
 It never downloads an archive, launches a backup, restores a guest, changes configuration, writes to the cluster or sends an alert.
 
