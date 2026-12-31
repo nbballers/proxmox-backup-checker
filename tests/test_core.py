@@ -75,3 +75,26 @@ class CoreTests(unittest.TestCase):
     def test_shared_missing_view_is_unknown(self):
         s=data();s['storage']['node-b/vault']=[archive(502)]
         self.assertEqual(row(s)['status'],'UNKNOWN')
+
+    def test_reused_id_ignores_pre_restore_exact_failure(self):
+        s=data();s['inventory'][0]['rtime']=NOW-1
+        s['tasks']['node-a']=[{'upid':'old-exact','id':'501','type':'vzdump','starttime':NOW-20,'endtime':NOW-15,'status':'failure'}]
+        self.assertEqual(row(s)['status'],'MISSING')
+
+    def test_reused_id_ignores_pre_restore_bulk_failure_only_for_new_identity(self):
+        s=data();s['inventory'][0]['rtime']=NOW-1
+        s['tasks']['node-a']=[{'upid':'old-bulk','id':'','type':'vzdump','starttime':NOW-8,'endtime':NOW-5,'status':'failure'}]
+        self.assertEqual(row(s)['status'],'MISSING')
+        self.assertEqual(row(s,502)['status'],'UNKNOWN')
+
+    def test_reused_id_task_crossing_restore_is_ambiguous(self):
+        for raw in ('OK','failure'):
+            with self.subTest(raw=raw):
+                s=data();s['inventory'][0]['rtime']=NOW-15
+                s['tasks']['node-a']=[{'upid':'crossing','id':'501','type':'vzdump','starttime':NOW-20,'endtime':NOW-1,'status':raw}]
+                self.assertEqual(row(s)['status'],'UNKNOWN')
+        s=data();s['inventory'][0]['rtime']=NOW-15
+        s['tasks']['node-a']=[{'upid':'current','id':'501','type':'vzdump','starttime':NOW-15,'endtime':NOW-1,'status':'failure'}]
+        self.assertEqual(row(s)['status'],'FAILED')
+        s['tasks']['node-a']=[{'upid':'superseded','id':'501','type':'vzdump','starttime':NOW-20,'endtime':NOW-12,'status':'failure'}]
+        self.assertEqual(row(s)['status'],'HEALTHY')

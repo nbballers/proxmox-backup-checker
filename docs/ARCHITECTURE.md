@@ -30,7 +30,7 @@ The node task list is paginated up to ten pages of 100; if the bounded window is
 
 Storage names may refer to local storage on separate nodes or one shared store. Declare `shared: true` only when views really represent the same store. Consistent duplicates are collapsed by storage and volume identifier; identical local names remain distinct by node. Inconsistent shared views, missing fields, impossible dates and ownership-kind mismatches are UNKNOWN. Matching file archive and PBS-style volume identifiers are recognized; backends without exact positive size or supported identifiers remain UNKNOWN. No PBS verification result is treated as an isolated restore test.
 
-Only explicitly listed guest IDs are checked. Inventory mismatch/missing rows cannot be inferred as backup failure. If the inventory includes an optional restoration epoch, previous archives are not counted. On older releases where guest identity is absent, re-used VMIDs require manual policy review.
+Only explicitly listed guest IDs are checked. Inventory mismatch/missing rows cannot be inferred as backup failure. If the inventory includes an optional restoration epoch, previous archives and validated backup tasks that finished before it are not counted for that guest. A task spanning the epoch is ambiguous if it could affect the current evidence and no newer archive supersedes it. On older releases where guest identity is absent, re-used VMIDs require manual policy review.
 
 The schema is not a universal archive parser or job scheduler. External monitors should persist incident history and deduplicate statuses; this CLI is deliberately stateless. Compare reports only when configuration and visibility guarantees are unchanged.
 
