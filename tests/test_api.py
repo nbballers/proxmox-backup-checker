@@ -10,7 +10,10 @@ class Handler(BaseHTTPRequestHandler):
         code={'rate':429,'forbidden':403,'redirect':302}.get(type(self).mode,200)
         self.send_response(code)
         if code==302:self.send_header('Location','https://pve.example.invalid/')
+        if type(self).mode in {'truncated','exact_length'}:
+            self.send_header('Content-Length',str(len(b'{"data":[]}')+(10 if type(self).mode=='truncated' else 0)))
         self.end_headers()
+        if type(self).mode in {'truncated','exact_length'}:self.wfile.write(b'{"data":[]}');return
         if type(self).mode=='malformed':self.wfile.write(b'{');return
         if type(self).mode in {'repeat_page','full_pages','missing_upid','valid_pages','malformed_upid'}:
             from urllib.parse import parse_qs,urlsplit
@@ -61,6 +64,12 @@ class TransportTests(unittest.TestCase):
     def test_malformed(self):
         Handler.mode='malformed'
         with self.assertRaisesRegex(ApiError,'INVALID_JSON'):self.client().inventory()
+    def test_truncated_content_length_rejected_even_with_valid_json(self):
+        Handler.mode='truncated'
+        with self.assertRaisesRegex(ApiError,'TRANSPORT_ERROR'):self.client().inventory()
+    def test_complete_content_length_accepted(self):
+        Handler.mode='exact_length'
+        self.assertEqual(self.client().inventory(),[])
     def test_invalid_input(self):
         with self.assertRaises(ValueError):self.client().storage('../evil','vault')
         with self.assertRaises(ValueError):Client(self.base,'bad\r\nsecret')
