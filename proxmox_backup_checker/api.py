@@ -35,8 +35,11 @@ class Client:
             r=con.getresponse()
             if 300<=r.status<400:raise ApiError('REDIRECT_DENIED')
             if r.status!=200:raise ApiError('HTTP_'+str(r.status))
+            expected_length=r.length
             raw=r.read(MAX_BODY+1)
             if len(raw)>MAX_BODY:raise ApiError('RESPONSE_TOO_LARGE')
+            # A bounded HTTPResponse.read may return short data without raising IncompleteRead.
+            if expected_length is not None and len(raw)!=expected_length:raise ApiError('TRANSPORT_ERROR')
             try: val=parse_json(raw)
             except (ValueError,UnicodeError,RecursionError):raise ApiError('INVALID_JSON') from None
             if not isinstance(val,dict) or not isinstance(val.get('data'),list):raise ApiError('INVALID_ENVELOPE')
