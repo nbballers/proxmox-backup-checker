@@ -32,7 +32,8 @@ def main(argv=None):
     mode='live' if args.live else 'fixture'
     try:
         c=validate(read_file(args.config))
-        if args.fixture:
+        # Only the explicit --live flag may select the network path.
+        if not args.live:
             f=read_file(args.fixture)
             if not isinstance(f,dict) or set(f)!={'observation_epoch','snapshot'}:raise ValueError('invalid fixture')
             now=f['observation_epoch'];s=f['snapshot']

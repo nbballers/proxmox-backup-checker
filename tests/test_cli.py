@@ -28,3 +28,18 @@ class CLITests(unittest.TestCase):
     def test_usage_error_does_not_echo_positional_secret(self):
         r=self.run_cli('--config','examples/config.json','--fixture','examples/fixture.json','opaque-accidental-secret')
         self.assertEqual(r.returncode,3);self.assertNotIn('opaque-accidental-secret',r.stdout+r.stderr)
+
+    def test_empty_fixture_argument_never_constructs_live_client(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        from proxmox_backup_checker.cli import main
+        output = StringIO()
+        with patch('proxmox_backup_checker.cli.Client', side_effect=AssertionError('fixture mode must not construct a live client')) as client:
+            with redirect_stdout(output):
+                result = main(['--config', str(ROOT / 'examples/config.json'), '--fixture', '', '--json'])
+        client.assert_not_called()
+        self.assertEqual(result, 3)
+        report = json.loads(output.getvalue())
+        self.assertEqual(report['mode'], 'fixture')
+        self.assertEqual(report['source_issues'], ['INPUT_OR_CLIENT_ERROR'])
